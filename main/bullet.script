@@ -1,0 +1,29 @@
+-- bullet.script
+-- Bullet flies upward; destroys itself when off-screen or on enemy collision
+
+go.property("vx", 0)
+go.property("vy", 600)
+
+local SCREEN_HEIGHT = 640
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+end
+
+function update(self, dt)
+    local pos = go.get_position()
+    pos.x = pos.x + self.vx * dt
+    pos.y = pos.y + self.vy * dt
+    go.set_position(pos)
+
+    if pos.y > SCREEN_HEIGHT + 20 then
+        go.delete()
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("collision_response") then
+        -- Handled by enemy script; bullet deletes itself
+        go.delete()
+    end
+end

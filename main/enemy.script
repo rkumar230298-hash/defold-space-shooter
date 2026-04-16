@@ -1,0 +1,30 @@
+-- enemy.script
+-- Enemy moves downward; if it reaches the bottom the player loses a life
+
+local ENEMY_SPEED = 120
+
+function init(self)
+    -- Randomise horizontal drift slightly
+    self.drift = (math.random() - 0.5) * 40
+end
+
+function update(self, dt)
+    local pos = go.get_position()
+    pos.y = pos.y - ENEMY_SPEED * dt
+    pos.x = pos.x + self.drift * dt
+    go.set_position(pos)
+
+    if pos.y < -20 then
+        go.delete()
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("collision_response") then
+        if message.other_group == hash("bullet") then
+            -- Tell the player they scored
+            msg.post("player#player", "enemy_killed", { points = 10 })
+            go.delete()
+        end
+    end
+end

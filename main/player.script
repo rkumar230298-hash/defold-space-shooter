@@ -1,0 +1,49 @@
+-- player.script
+-- Controls: LEFT/RIGHT arrow keys to move, SPACE to shoot
+
+local PLAYER_SPEED = 350
+local BULLET_SPEED = 600
+local SCREEN_WIDTH = 960
+local FIRE_COOLDOWN = 0.25
+
+function init(self)
+    self.velocity_x = 0
+    self.fire_timer = 0
+    self.score = 0
+    msg.post(".", "acquire_input_focus")
+    msg.post("@render:", "use_camera_projection")
+end
+
+function update(self, dt)
+    self.fire_timer = self.fire_timer - dt
+
+    -- Move player horizontally, clamp to screen
+    local pos = go.get_position()
+    pos.x = pos.x + self.velocity_x * dt
+    pos.x = math.max(30, math.min(SCREEN_WIDTH - 30, pos.x))
+    go.set_position(pos)
+
+    self.velocity_x = 0
+end
+
+function on_input(self, action_id, action)
+    if action_id == hash("move_left") then
+        self.velocity_x = -PLAYER_SPEED
+    elseif action_id == hash("move_right") then
+        self.velocity_x = PLAYER_SPEED
+    elseif action_id == hash("shoot") and action.pressed then
+        if self.fire_timer <= 0 then
+            self.fire_timer = FIRE_COOLDOWN
+            local pos = go.get_position()
+            local bullet_props = { vx = 0, vy = BULLET_SPEED }
+            factory.create("#bullet_factory", pos, nil, bullet_props)
+        end
+    end
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("enemy_killed") then
+        self.score = self.score + message.points
+        label.set_text("score_label#label", "Score: " .. self.score)
+    end
+end
