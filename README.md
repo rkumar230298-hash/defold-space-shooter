@@ -8,7 +8,7 @@ A top-down 2D space shooter built with the [Defold](https://defold.com) game eng
 - Continuous bullet firing with cooldown
 - Enemy wave spawner — waves get progressively faster
 - Score counter updated in real time
-- Collision detection via Defold physics groups
+- Collision detection via Defold physics groups (player / enemy / bullet)
 
 ## Controls
 
@@ -21,14 +21,26 @@ A top-down 2D space shooter built with the [Defold](https://defold.com) game eng
 
 ```
 defold-space-shooter/
-├── game.project          # Defold project config
+├── game.project                  # Defold project config
 ├── input/
-│   └── game.input_bindings
+│   └── game.input_bindings       # Key bindings (move_left, move_right, shoot)
+├── assets/
+│   ├── sprites.atlas             # Sprite atlas wiring player/enemy/bullet PNGs
+│   ├── player.png                # Player ship sprite (8×8 placeholder)
+│   ├── enemy.png                 # Enemy ship sprite (8×8 placeholder)
+│   ├── bullet.png                # Bullet sprite (8×8 placeholder)
+│   └── fonts/
+│       └── score.font            # Font used by the score label
 └── main/
-    ├── player.script     # Player movement + shooting + score tracking
-    ├── bullet.script     # Bullet physics and off-screen cleanup
-    ├── enemy.script      # Enemy movement and collision response
-    └── spawner.script    # Wave spawner with increasing difficulty
+    ├── main.collection           # Bootstrap collection (player, spawner, HUD)
+    ├── player.script             # Player movement + shooting + score update
+    ├── bullet.script             # Bullet velocity and off-screen cleanup
+    ├── enemy.script              # Enemy movement and collision response
+    ├── spawner.script            # Wave spawner with increasing difficulty
+    ├── bullet.go                 # Bullet game object (sprite + script + collision)
+    ├── bullet.collisionobject    # Bullet collision shape (group: bullet / mask: enemy)
+    ├── enemy.go                  # Enemy game object (sprite + script + collision)
+    └── enemy.collisionobject     # Enemy collision shape (group: enemy / mask: bullet)
 ```
 
 ## Getting Started
@@ -40,19 +52,15 @@ defold-space-shooter/
 
 ### Run the game
 
-1. Open Defold editor
+1. Open the Defold editor
 2. **File → Open Project** → select the `defold-space-shooter/` folder
-3. Press **Project → Build** (or `Cmd/Ctrl+B`)
+3. Press **Project → Build** (`Cmd/Ctrl+B`)
 4. The game window opens automatically
 
-### Notes
-
-- Sprites / collections are referenced in scripts; create placeholder sprites in the editor for `player`, `enemy`, and `bullet` game objects and wire them to the scripts
-- Physics collision groups should be: `player`, `enemy`, `bullet`
-- Score label expects a game object named `score_label` with a label component
+The project is self-contained: all sprites, fonts, collision objects, and the bootstrap collection are included. Replace the placeholder PNGs in `assets/` with your own artwork at any time.
 
 ## Tech Stack
 
 - **Engine**: Defold 1.x
 - **Language**: Lua 5.1
-- **Physics**: Defold 2D built-in physics
+- **Physics**: Defold 2D built-in physics (COLLISION_OBJECT_TYPE_KINEMATIC)

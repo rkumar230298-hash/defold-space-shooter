@@ -1,0 +1,42 @@
+images {
+  image: "/assets/player.png"
+}
+images {
+  image: "/assets/enemy.png"
+}
+images {
+  image: "/assets/bullet.png"
+}
+animations {
+  id: "player"
+  images {
+    image: "/assets/player.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 1
+  flip_horizontal: false
+  flip_vertical: false
+}
+animations {
+  id: "enemy"
+  images {
+    image: "/assets/enemy.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 1
+  flip_horizontal: false
+  flip_vertical: false
+}
+animations {
+  id: "bullet"
+  images {
+    image: "/assets/bullet.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 1
+  flip_horizontal: false
+  flip_vertical: false
+}
+margin: 2
+extrude_borders: 2
+inner_padding: 0
