@@ -1,5 +1,5 @@
 -- enemy.script
--- Enemy moves downward; if it reaches the bottom the player loses a life
+-- Enemy moves downward; if it reaches the bottom it disappears (missed)
 
 local ENEMY_SPEED = 120
 
@@ -14,7 +14,8 @@ function update(self, dt)
     pos.x = pos.x + self.drift * dt
     go.set_position(pos)
 
-    if pos.y < -20 then
+    -- Defold center-origin: bottom of 640-high display is y = -320
+    if pos.y < -340 then
         go.delete()
     end
 end
@@ -22,8 +23,8 @@ end
 function on_message(self, message_id, message, sender)
     if message_id == hash("collision_response") then
         if message.other_group == hash("bullet") then
-            -- Tell the player they scored
-            msg.post("player#player", "enemy_killed", { points = 10 })
+            -- Tell the player script (component id "script") that an enemy was destroyed
+            msg.post("player#script", "enemy_killed", { points = 10 })
             go.delete()
         end
     end

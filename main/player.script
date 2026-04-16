@@ -3,7 +3,8 @@
 
 local PLAYER_SPEED = 350
 local BULLET_SPEED = 600
-local SCREEN_WIDTH = 960
+-- Defold default display is 960x640 with center-origin: x ∈ [-480, 480]
+local HALF_W = 480
 local FIRE_COOLDOWN = 0.25
 
 function init(self)
@@ -17,10 +18,10 @@ end
 function update(self, dt)
     self.fire_timer = self.fire_timer - dt
 
-    -- Move player horizontally, clamp to screen
+    -- Move player horizontally, clamp inside visible area
     local pos = go.get_position()
     pos.x = pos.x + self.velocity_x * dt
-    pos.x = math.max(30, math.min(SCREEN_WIDTH - 30, pos.x))
+    pos.x = math.max(-HALF_W + 30, math.min(HALF_W - 30, pos.x))
     go.set_position(pos)
 
     self.velocity_x = 0
@@ -44,6 +45,7 @@ end
 function on_message(self, message_id, message, sender)
     if message_id == hash("enemy_killed") then
         self.score = self.score + message.points
-        label.set_text("score_label#label", "Score: " .. self.score)
+        -- score_label is a sibling in main.collection; its label component id is "label"
+        label.set_text("/score_label#label", "Score: " .. self.score)
     end
 end

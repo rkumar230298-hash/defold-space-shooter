@@ -4,7 +4,8 @@
 go.property("vx", 0)
 go.property("vy", 600)
 
-local SCREEN_HEIGHT = 640
+-- Defold center-origin: top of 640-high display is y = 320
+local HALF_H = 320
 
 function init(self)
     msg.post(".", "acquire_input_focus")
@@ -16,7 +17,7 @@ function update(self, dt)
     pos.y = pos.y + self.vy * dt
     go.set_position(pos)
 
-    if pos.y > SCREEN_HEIGHT + 20 then
+    if pos.y > HALF_H + 20 then
         go.delete()
     end
 end
